@@ -148,11 +148,11 @@ jobs:
           git diff ${{ steps.set-inputs.outputs.action_ref }} origin/main || git diff ${{ steps.set-inputs.outputs.action_ref }} origin/master || true
 
       - name: Build and deploy IPFS site
-        id: deploy
+        id: build
         uses: ./temp-action-repo
         with:
           node-version: ${{ steps.set-inputs.outputs.node_version }}
-          deploy: 'true'
+          deploy: 'false'
           # Optional: pin the release CAR to Pinata public IPFS. Create the
           # secret in the repo's Settings → Secrets and variables → Actions
           # (a Pinata JWT from app.pinata.cloud → Keys). Missing/empty = skipped.
@@ -164,6 +164,21 @@ jobs:
           filebase-access-key-id: ${{ secrets.FILEBASE_ACCESS_KEY_ID }}
           filebase-secret-access-key: ${{ secrets.FILEBASE_SECRET_ACCESS_KEY }}
           filebase-bucket: ${{ secrets.FILEBASE_BUCKET }}
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: ${{ steps.build.outputs.dist-path }}
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Record deployment marker (daily gate)
         id: marker
