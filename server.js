@@ -85,8 +85,8 @@ const BOOTSTRAP_LIST = [
 const node = await createLibp2p({
   addresses: {
     listen: [
-      '/ip4/0.0.0.0/tcp/4001',
-      '/ip4/0.0.0.0/tcp/4002/ws'
+      '/ip4/0.0.0.0/tcp/' + (process.env.LIBP2P_TCP_PORT || 4501),
+      '/ip4/0.0.0.0/tcp/' + (process.env.LIBP2P_WS_PORT || 4502) + '/ws'
     ]
   },
   transports: [tcp(), webSockets(), circuitRelayTransport()],
